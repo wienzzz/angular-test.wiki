@@ -196,6 +196,29 @@ and if we dig deep on the submit process
 doSubmit(f: any) {
     this.wcs.countWords(f.textControl).then(res => {
       if (res) {
+        this.showWordCount();
+      };
+    });
+  };
+
+  showWordCount() {
+      this.wordList = this.wcs.getWordList(this.wordCount);
+      this.numberOfWords = this.wcs.getTotalWordLength();
+
+  }
+```
+upon submitting form value, we will call word count service to parse and process string into chunked words. Function is wrapped in promise so we can chain this function and make sure service is done processing first before assigning service property to internal component property (calling showWordCount)
+
+# Enhancement and possible enhancement
+I decide to play a little bit and at below small feature : 
+* display total words count
+* allow user to choose how many words occurence to be displayed on the list (for each 10 words until max words)
+
+So, .ts file would look like this now 
+```sh
+doSubmit(f: any) {
+    this.wcs.countWords(f.textControl).then(res => {
+      if (res) {
         this.showWordCount(true);
       };
     });
@@ -217,4 +240,15 @@ doSubmit(f: any) {
 
   }
 ```
-upon submitting form value, we will call word count service to parse and process string into chunked words. Function is wrapped in promise so we can chain this function and make sure service is done processing first before assigning service property to internal component property (calling showWordCount)
+
+Parameter is used to check whether function called manually by user (hence sending parameter true) or called internally (parameter false). If function is called manually then value for select box would always be first element of wordGroupCount. setTimeout() function only used in order to show loading process :)
+
+```sh
+      let step = ~~(this.numberOfWords/10);
+      this.wordGroupCount = Array.from({ length: step }, (_, i) => (i+1)*10);
+      if (this.numberOfWords % 10 !== 0) {
+        this.wordGroupCount.push(this.numberOfWords);
+      }
+      if (bool) this.wordCount = this.wordGroupCount[0];
+```
+this portion of code is used to get value to be displayed on selectBox.
