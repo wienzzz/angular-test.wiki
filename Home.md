@@ -166,3 +166,55 @@ getWordList(_num: number) {
 above function is pretty straight forward, we just call the function with expected number of words we would get and return it
 
 ## Put it together
+On HomePage component, main input described in below code 
+```sh
+    <form [formGroup]="formHandler" (ngSubmit)="doSubmit(formHandler.value)" class="login-form" action="#"
+      method="post">
+      <ion-label>
+        <p class="text-info" *ngIf="apiCallProgress">wait loading api call....</p>
+        <p class="text-info" *ngIf="!apiCallProgress">or enter sentence below</p>
+      </ion-label>
+
+      <ion-item>
+        <ion-textarea formControlName="textControl" placeholder="Enter text here..." required autofocus  rows="8"
+          [readonly]="apiCallProgress"></ion-textarea>
+
+      </ion-item>
+      <p class="text-counter">Number of characters : {{ formHandler.value.textControl.length }}</p>
+      <p class="text-counter" *ngIf="!formHandler.valid">Text area should not empty</p>
+
+      <div class="submit-container">
+        <ion-button type="submit" expand="block" [disabled]="!formHandler.valid || apiCallProgress">Get Word Count
+        </ion-button>
+      </div>
+    </form>
+```
+
+and if we dig deep on the submit process 
+
+```sh
+doSubmit(f: any) {
+    this.wcs.countWords(f.textControl).then(res => {
+      if (res) {
+        this.showWordCount(true);
+      };
+    });
+  };
+
+  showWordCount(bool: boolean) {
+    this.wordCounterLoading = true;
+    setTimeout(() => {
+      this.wordList = this.wcs.getWordList(this.wordCount);
+      this.numberOfWords = this.wcs.getTotalWordLength();
+      let step = ~~(this.numberOfWords/10);
+      this.wordGroupCount = Array.from({ length: step }, (_, i) => (i+1)*10);
+      if (this.numberOfWords % 10 !== 0) {
+        this.wordGroupCount.push(this.numberOfWords);
+      }
+      if (bool) this.wordCount = this.wordGroupCount[0];
+      this.wordCounterLoading = false;
+    }, 500);
+
+  }
+```
+upon submitting form value, we will call word count service to parse and process string into chunked words. Function is wrapped in promise so we can chain this function and make sure service is done processing first before assigning service property to internal component property (calling showWordCount)
