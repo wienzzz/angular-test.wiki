@@ -145,7 +145,7 @@ breaking it down :
 * if (_cleanword.match(RegExp('\\w+'))) - if element contain no word (e.g: single $ character only), we would do nothing and leave it
 * let _check = bodyText.toLowerCase().match(RegExp(`(^|\\s+|)${_cleanword}(\\s|[.,]+|\$)`, "gi")); - basically we check each word element and check whether word appear in given text or not. 
 * if (!_check) _occurence = 0; else _occurence = _check.length; - if checking above ok, then set occurence, else leave it
-* !_array.some(i => i.word == _cleanword) && _array.push({ word: _cleanword, occurence: _occurence }); - this line is used to perform 2nd filter so same word won't appear more than once in our collection
+* !_array.some(i => i.word == _cleanword) && _array.push({ word: _cleanword, occurence: _occurence }); - this line is used to perform 2nd filter so same word won't be pushed to array
 
 ```sh
 array.sort((a, b) => { return b.occurence - a.occurence;});
@@ -161,7 +161,8 @@ breaking it down again :
 getWordList(_num: number) {
     if (_num <= 0) return [];
     else return this.wordCounterContainer.slice(0,_num);
-  }```
+  }
+```
 above function is pretty straight forward, we just call the function with expected number of words we would get and return it
 
 ## Put it together
