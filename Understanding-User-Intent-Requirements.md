@@ -26,3 +26,5 @@ Based on given statement above then I would assume user intent is to :
 * logic should be done within Injectable (point 4), so lets give user option to chose on how much number should be displayed
 * Write unit test to ensure the code is passing basic unit testing
 
+Based on given requirements above, expect the app to look something like this 
+[![mockup.png](https://i.postimg.cc/j56tgKzy/mockup.png)](https://postimg.cc/VrNxvxZN)
