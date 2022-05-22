@@ -33,3 +33,135 @@ Based on given statement above then I would assume user intent is to :
 Based on given requirements above, expect the app to look something like this 
 [![mockup.png](https://i.postimg.cc/j56tgKzy/mockup.png)](https://postimg.cc/VrNxvxZN)
 
+# Struggle and Process
+### Determining the definition of word
+Since main process here is to parse and process sentence and turn them into word occurence, it is important to define what "word" is first. Common definition for word is
+```sh
+a single distinct meaningful element of speech or writing, used with others (or sometimes alone) to form a sentence and typically shown with a space on either side when written or printed.
+```
+I am struggling at first for several reasons since separator is only space :
+* is @instagram (e.g an instagram username) considered a word?
+* is trailing or leading non word character (e.g: apostrophe, hyphen, dot, comma, etc) considered part of word?
+* is singular character considered a word? (e.g: # or -)
+* is Apple same as apple (case-insensitive?)
+* and so on..
+
+I decide to go simple with below definition : 
+1. word is separated by space
+1. trailing comma and/or dot and/or non word is not considered as part of word
+1. word is case-insensitive
+
+### Unit test struggle
+Honestly, I never used/touch unit testing before (as usually I run the test manually by human-hand to ensure all functionality) so writing a unit test would be a challenge. 
+However, digging deep into unit testing it proves to be very helpful to do basic semantic and logic testing to our code.
+
+### Brainstorming component
+Since app only need basic text area and text input, we don't need to make custom component. However, text input would then used to make API call and it is always good practice to separate API call as a service. Since user required us to do business logic on an Injectable component, we should separate those logics into separate service/Injectable also. In summary, our app would need : 
+* A single page component to display input and result (lets call them HomePage component)
+* A service to perform API call (lets call them ApiService)
+* A service to perform parsing and counting word (lets call them WordCounterService)
+
+### Requirements
+We will use ionic-angular framework to build this app. As per today, ionic is using version 6.1 with Angular >= 11.x support
+
+# How it works
+## api call service
+```sh
+grabText(url): Observable<any> {
+    return this.http.get<any>(url);
+  }
+```
+basically we just give URL as parameter and we will return the data as observable
+
+## word count service
+this service basically would have 2 main function : 
+* countWords - to perform parsing of given text and fill array of object container with word and occurence
+* getWordList - giving positive number as a parameter, this function should return sliced number of object from array container
+### countWords function
+```sh
+wordCounterContainer: any[] = []; //this would be better if we declare interface for this, but for simplicity let it be like this for now
+```
+property above is used to declare an array called wordCounterContainer, this array will hold parsed word and occurence from given text
+
+```sh
+countWords(bodyText: string): Promise<any> {
+    return new Promise((resolve, reject) => {
+      if (bodyText.length === 0 || !bodyText) {
+        reject(false);
+      }
+
+      let _array = [];
+      bodyText.trim().replace(/  +/g, ' ').toLowerCase().split(" ").filter((v, i, a) => a.indexOf(v) === i).forEach((word) => {
+        let _cleanword = word.replace(/\W+$/gi, "");
+        let _occurence = 0;
+        if (_cleanword.match(RegExp('\\w+'))) {
+          let _check = bodyText.toLowerCase().match(RegExp(`(^|\\s+|)${_cleanword}(\\s|[.,]+|\$)`, "gi"));
+          if (!_check) _occurence = 0;
+          else _occurence = _check.length;
+
+          !_array.some(i => i.word == _cleanword) && _array.push({ word: _cleanword, occurence: _occurence });
+        }
+      });
+
+      _array.sort((a, b) => {
+        return b.occurence - a.occurence;
+      });
+      this.wordCounterContainer = _array;
+
+      resolve(true);
+    });
+  }
+```
+this function is wrapped inside a promise so we can perform chaining in HomePage component later. 
+basically if parameter given is empty string or null, we should reject this call.
+
+```sh
+bodyText.trim().replace(/  +/g, ' ').toLowerCase().split(" ").filter((v, i, a) => a.indexOf(v) === i).forEach((word) => {
+        ...
+      });
+```
+breaking this function down : 
+* trim() - remove leading and trailing whitespace from string parameter
+* replace(/  +g/, ' ') - replace excessive space into single space
+* toLowerCase() - transform string into lowercase (to ensure case-insensitive)
+* split(" ") - transform string into array, where each array element is a word from giiven string separated by space
+* filter((v, i, a) => a.indexOf(v) === i) - to filter the array so we get unique value. This is first filter
+* forEach - loop the aray
+
+in each loop we would perform below code 
+```sh
+        let _cleanword = word.replace(/\W+$/gi, "");
+        let _occurence = 0;
+        if (_cleanword.match(RegExp('\\w+'))) {
+          let _check = bodyText.toLowerCase().match(RegExp(`(^|\\s+|)${_cleanword}(\\s|[.,]+|\$)`, "gi"));
+          if (!_check) _occurence = 0;
+          else _occurence = _check.length;
+
+          !_array.some(i => i.word == _cleanword) && _array.push({ word: _cleanword, occurence: _occurence });
+     
+```
+breaking it down : 
+* _cleanword = word.replace(/\W+$/gi, "") - basically we clean each array of element so they don't contain any non-word (e.g: dennys' should be dennys, bang. should be bang)
+* if (_cleanword.match(RegExp('\\w+'))) - if element contain no word (e.g: single $ character only), we would do nothing and leave it
+* let _check = bodyText.toLowerCase().match(RegExp(`(^|\\s+|)${_cleanword}(\\s|[.,]+|\$)`, "gi")); - basically we check each word element and check whether word appear in given text or not. 
+* if (!_check) _occurence = 0; else _occurence = _check.length; - if checking above ok, then set occurence, else leave it
+* !_array.some(i => i.word == _cleanword) && _array.push({ word: _cleanword, occurence: _occurence }); - this line is used to perform 2nd filter so same word won't appear more than once in our collection
+
+```sh
+array.sort((a, b) => { return b.occurence - a.occurence;});
+this.wordCounterContainer = _array;
+``` 
+breaking it down again : 
+* we sort the array so we would get most occured word on top
+* we assign processed and assign our processed array into wordCounterContainer property
+
+### getWordList
+
+```sh
+getWordList(_num: number) {
+    if (_num <= 0) return [];
+    else return this.wordCounterContainer.slice(0,_num);
+  }```
+above function is pretty straight forward, we just call the function with expected number of words we would get and return it
+
+## Put it together
