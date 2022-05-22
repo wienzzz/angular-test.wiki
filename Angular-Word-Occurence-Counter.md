@@ -1,1 +1,1 @@
-Welcome to Word Occurence Counter using ioni-angular
+Welcome to Word Occurence Counter using ionic-angular
