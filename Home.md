@@ -5,7 +5,7 @@ This project is made for demo purpose only.
 # Understanding User Requirements/Intent
 First part before developing anything is always to understand user intent/requirement and make necessary mapping for it.
 
-```sh
+```
 Please build a web app that accepts two different types of input.
 1. Wrap the textarea (and/or input) + submit inside an Angular Reactive Form. Show some
 usage of reactive features of said form (maybe a letter counter outside the box or any sort
@@ -36,7 +36,7 @@ Based on given requirements above, expect the app to look something like this
 # Struggle and Process
 ### Determining the definition of word
 Since main process here is to parse and process sentence and turn them into word occurence, it is important to define what "word" is first. Common definition for word is
-```sh
+```
 a single distinct meaningful element of speech or writing, used with others (or sometimes alone) to form a sentence and typically shown with a space on either side when written or printed.
 ```
 I am struggling at first for several reasons since separator is only space :
