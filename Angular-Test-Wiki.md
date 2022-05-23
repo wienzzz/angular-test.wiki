@@ -252,3 +252,5 @@ Parameter is used to check whether function called manually by user (hence sendi
       if (bool) this.wordCount = this.wordGroupCount[0];
 ```
 this portion of code is used to get value to be displayed on selectBox.
+
+# Unit Testing
